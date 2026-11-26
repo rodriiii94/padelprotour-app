@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   createPair,
   createPlayoff as createPlayoffRequest,
+  createTournament as createTournamentRequest,
   createRegistration,
   generateRoundRobin,
   getCategory,
@@ -14,7 +15,7 @@ import {
   updateRegistrationStatus,
 } from '@/api/categories';
 import { getCompetition } from '@/api/competitions';
-import { ApiError, type Category, type Competition, type Match, type Pair, type Phase, type Ranking, type Registration } from '@/api/types';
+import { ApiError, type TournamentDrawInput, type Category, type Competition, type Match, type Pair, type Phase, type Ranking, type Registration } from '@/api/types';
 
 /** `invite`: código del enlace, para leer una competición privada antes de participar en ella. */
 export function useCategoryDetail(categoryId: number, invite?: string) {
@@ -145,7 +146,14 @@ export function useCategoryDetail(categoryId: number, invite?: string) {
     [runMutation, categoryId]
   );
 
+  const createTournament = useCallback(
+    (input: TournamentDrawInput) =>
+      runMutation(() => createTournamentRequest(categoryId, input), 'No se pudo hacer el sorteo.'),
+    [runMutation, categoryId]
+  );
+
   return {
+    createTournament,
     createPlayoff,
     category,
     competition,

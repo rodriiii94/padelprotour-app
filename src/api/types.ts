@@ -147,6 +147,8 @@ export interface Category {
   match_format: string | null;
   slots: number | null;
   registration_mode: RegistrationMode;
+  /** Formato del cuadro de un torneo, desde el sorteo; null en ligas y antes del sorteo. */
+  tournament_format?: TournamentFormat | null;
   created_at: string;
   updated_at: string;
 }
@@ -353,4 +355,42 @@ export interface PlayoffBracket {
   size: 4 | 8;
   champion: { pair_id: number; name: string } | null;
   rounds: PlayoffRound[];
+}
+
+export type TournamentFormat = 'elimination' | 'groups';
+
+/** Una fila de la tabla de un grupo de torneo. */
+export interface GroupStanding {
+  position: number;
+  pair_id: number;
+  name: string;
+  /** Nombre propio de la pareja, si lo tiene. */
+  pair_name: string | null;
+  players: string[];
+  points: number;
+  played: number;
+  won: number;
+  lost: number;
+  sets_won: number;
+  sets_lost: number;
+  games_won: number;
+  games_lost: number;
+  /** Entre las dos primeras: pasa al cuadro final. */
+  qualifies: boolean;
+}
+
+/** `GET /categories/{id}/tournament` */
+export interface TournamentOverview {
+  format: TournamentFormat;
+  /** Vacío en eliminación directa. */
+  groups: { phase_id: number; name: string; standings: GroupStanding[] }[];
+  /** En formato de grupos, null hasta que se confirma el último partido de grupos. */
+  bracket: PlayoffBracket | null;
+}
+
+export interface TournamentDrawInput {
+  format: TournamentFormat;
+  seeding: 'draw' | 'manual';
+  /** Con orden manual: todas las parejas confirmadas, la mejor primero. */
+  pair_ids?: number[];
 }

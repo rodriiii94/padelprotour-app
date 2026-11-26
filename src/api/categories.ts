@@ -12,6 +12,8 @@ import type {
   Paginated,
   Phase,
   PlayoffBracket,
+  TournamentDrawInput,
+  TournamentOverview,
   PublicUserSummary,
   Ranking,
   Registration,
@@ -160,4 +162,18 @@ export function createPlayoff(categoryId: number, size: 4 | 8): Promise<PlayoffB
 /** Solo mientras ningún partido del playoff tenga resultado. */
 export function deletePlayoff(categoryId: number): Promise<void> {
   return apiFetch<void>(`/categories/${categoryId}/playoff`, { method: 'DELETE' });
+}
+
+export function getTournament(categoryId: number, invite?: string): Promise<TournamentOverview> {
+  return apiFetch<TournamentOverview>(withInvite(`/categories/${categoryId}/tournament`, invite));
+}
+
+/** Sorteo del cuadro de un torneo (solo el organizador). */
+export function createTournament(categoryId: number, input: TournamentDrawInput): Promise<TournamentOverview> {
+  return apiFetch<TournamentOverview>(`/categories/${categoryId}/tournament`, { method: 'POST', body: input });
+}
+
+/** Deshace el sorteo, solo mientras ningún partido tenga resultado. */
+export function deleteTournament(categoryId: number): Promise<void> {
+  return apiFetch<void>(`/categories/${categoryId}/tournament`, { method: 'DELETE' });
 }

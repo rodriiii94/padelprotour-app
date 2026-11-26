@@ -14,6 +14,7 @@ import type {
   UserSummary,
 } from '@/api/types';
 import { MatchStatusBadge, ScoreRows } from '@/components/match/match-scoreboard';
+import { TournamentDrawCard } from '@/components/competition/tournament-draw-card';
 import { ActionChip } from '@/components/ui/action-chip';
 import { Button } from '@/components/ui/button';
 import { GlassPanel } from '@/components/ui/glass-panel';
@@ -94,6 +95,7 @@ export default function CategoryDetailScreen() {
     formPairAndJoin,
     generateCalendar,
     createPlayoff,
+    createTournament,
   } = useCategoryDetail(categoryId, invite);
 
   useFocusEffect(
@@ -114,6 +116,7 @@ export default function CategoryDetailScreen() {
   );
   const confirmedCount = registrations.filter((r) => r.status === 'confirmed').length;
   const inviteQuery = invite ? `?invite=${encodeURIComponent(invite)}` : '';
+  const isTournament = competition?.type === 'tournament';
   // El playoff tiene su propia pantalla: el calendario muestra solo la liga.
   const leaguePhases = phases.filter((phase) => phase.type !== 'elimination_round');
   const hasPlayoff = leaguePhases.length < phases.length;
@@ -154,13 +157,24 @@ export default function CategoryDetailScreen() {
           </View>
 
           <View style={styles.topActions}>
-            <ActionChip
-              icon="leaderboard"
-              label="Ver clasificación"
-              tone="accent"
-              onPress={() => router.push(`/clasificacion/${categoryId}${inviteQuery}`)}
-            />
-            {hasPlayoff && (
+            {isTournament ? (
+              phases.length > 0 && (
+                <ActionChip
+                  icon="account-tree"
+                  label="Ver cuadro"
+                  tone="accent"
+                  onPress={() => router.push(`/torneo/${categoryId}${inviteQuery}`)}
+                />
+              )
+            ) : (
+              <ActionChip
+                icon="leaderboard"
+                label="Ver clasificación"
+                tone="accent"
+                onPress={() => router.push(`/clasificacion/${categoryId}${inviteQuery}`)}
+              />
+            )}
+            {!isTournament && hasPlayoff && (
               <ActionChip
                 icon="emoji-events"
                 label="Ver playoff"
@@ -235,7 +249,15 @@ export default function CategoryDetailScreen() {
                 </View>
               )}
 
-              {phases.length === 0 && (
+              {isTournament && phases.length === 0 && (
+                <TournamentDrawCard
+                  confirmedRegistrations={registrations.filter((r) => r.status === 'confirmed')}
+                  isMutating={isMutating}
+                  onDraw={createTournament}
+                />
+              )}
+
+              {!isTournament && phases.length === 0 && (
                 <GlassPanel style={styles.card}>
                   <Text style={styles.cardTitle}>Calendario</Text>
                   <Text style={styles.body}>
@@ -251,7 +273,7 @@ export default function CategoryDetailScreen() {
                 </GlassPanel>
               )}
 
-              {!isIndividual && leaguePhases.length > 0 && !hasPlayoff && (
+              {!isTournament && !isIndividual && leaguePhases.length > 0 && !hasPlayoff && (
                 <GlassPanel style={styles.card}>
                   <Text style={styles.cardTitle}>Playoff (opcional)</Text>
                   <Text style={styles.body}>

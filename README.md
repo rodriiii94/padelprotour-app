@@ -12,6 +12,7 @@ Es una sola base de código con [Expo](https://expo.dev) para **iOS, Android y w
 - Registro y login con email/contraseña o Google, verificación de email y borrado de cuenta.
 - Mis competiciones, buscador de competiciones públicas y acceso a las privadas por enlace de invitación.
 - Crear torneos y ligas (ida o ida y vuelta), categorías e inscripciones por pareja o individuales.
+- **Circuitos**: torneos de cuadro a las que cada jugador se apunta con un compañero (que acepta la invitación), sorteo del cuadro, retiradas y clasificación general por jugador con tabla de puntos editable.
 - Calendario de partidos, clasificación y marcador de cada partido.
 - Proponer el resultado de un partido y que un rival lo confirme.
 - **Reserva de pista**: día/hora, club, pista y botón para abrir el partido en Playtomic.

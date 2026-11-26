@@ -9,6 +9,7 @@ import {
   getMatch,
   proposeMatchResult,
   rejectMatchResult,
+  retireFromMatch,
   updateMatchStatus,
 } from '@/api/categories';
 import { ApiError, type Match } from '@/api/types';
@@ -23,6 +24,7 @@ import { TextField } from '@/components/ui/text-field';
 import { useAuth } from '@/hooks/use-auth';
 import { useGoBack } from '@/hooks/use-go-back';
 import { useColors } from '@/hooks/use-theme';
+import { confirmAction } from '@/lib/confirm';
 import { Spacing, Typography, type ColorPalette } from '@/theme/tokens';
 
 /** Every set result padel actually allows: 6 with a 2-game margin, 7-5, or a 7-6 tie-break. */
@@ -118,6 +120,12 @@ function validDraftSets(drafts: SetDraft[]): { side1_games: number; side2_games:
     else won2++;
   }
   return sets;
+}
+
+/** "Ana / Luis": los dos jugadores de un lado. */
+function sideNames(match: Match, side: 1 | 2): string {
+  const players = side === 1 ? [match.side1_player1, match.side1_player2] : [match.side2_player1, match.side2_player2];
+  return players.map((player) => player?.name ?? 'Jugador').join(' / ');
 }
 
 export default function MatchDetailScreen() {
@@ -435,6 +443,40 @@ export default function MatchDetailScreen() {
                 <Text style={styles.meta}>Partido pendiente de resultado.</Text>
               </GlassPanel>
             )
+          )}
+
+          {match.retired_side && (
+            <GlassPanel style={styles.card}>
+              <Text style={styles.meta}>
+                {sideNames(match, match.retired_side)} se retiró: el partido se dio por ganado a la otra pareja.
+              </Text>
+            </GlassPanel>
+          )}
+
+          {isOrganizer && match.bracket_position != null && match.status !== 'completed' && (
+            <GlassPanel style={styles.card}>
+              <SectionLabel icon="personal-injury" label="Retirada" />
+              <Text style={styles.meta}>
+                Si una pareja no puede jugar o seguir el partido, márcala como retirada: la otra pasa de ronda.
+              </Text>
+              {([1, 2] as const).map((side) => (
+                <ActionChip
+                  key={side}
+                  label={`Se retira ${sideNames(match, side)}`}
+                  tone="danger"
+                  fill={false}
+                  disabled={isSubmitting}
+                  onPress={() =>
+                    confirmAction({
+                      title: 'Marcar retirada',
+                      message: `${sideNames(match, side)} queda eliminada y ${sideNames(match, side === 1 ? 2 : 1)} pasa de ronda. Conserva los puntos de la ronda a la que llegó.`,
+                      confirmLabel: 'Marcar retirada',
+                      onConfirm: () => runAction(() => retireFromMatch(match.id, side), 'No se pudo marcar la retirada.'),
+                    })
+                  }
+                />
+              ))}
+            </GlassPanel>
           )}
 
           {user && (mySide !== null || isOrganizer) && (

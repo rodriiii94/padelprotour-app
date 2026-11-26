@@ -3,6 +3,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { CircuitEventsSection } from '@/components/circuit/circuit-events-section';
 import { OrganizerPanel } from '@/components/competition/organizer-panel';
 import { Button } from '@/components/ui/button';
 import { GlassPanel } from '@/components/ui/glass-panel';
@@ -10,6 +11,7 @@ import { Screen } from '@/components/ui/screen';
 import { useAuth } from '@/hooks/use-auth';
 import { useGoBack } from '@/hooks/use-go-back';
 import { useCompetitionDetail } from '@/hooks/use-competition-detail';
+import { useCompetitionTypeMeta } from '@/hooks/use-competition-type-meta';
 import { useColors } from '@/hooks/use-theme';
 import { confirmAction } from '@/lib/confirm';
 import { formatDateRange } from '@/lib/dates';
@@ -34,13 +36,7 @@ export default function CompetitionDetailScreen() {
   const { user } = useAuth();
   const colors = useColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const typeMeta = useMemo(
-    () => ({
-      tournament: { icon: 'emoji-events', label: 'Torneo', color: colors.secondaryContainer },
-      league: { icon: 'sports-tennis', label: 'Liga', color: colors.primaryContainer },
-    } as const),
-    [colors]
-  );
+  const typeMeta = useCompetitionTypeMeta();
   const {
     competition,
     categories,
@@ -166,30 +162,34 @@ export default function CompetitionDetailScreen() {
             />
           )}
 
-          <View>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Categorías</Text>
-              {isOrganizer && (
-                <Button
-                  title="Crear categoría"
-                  variant="ghost"
-                  onPress={() =>
-                    router.push({
-                      pathname: '/crear-categoria',
-                      params: { competitionId: String(competition.id) },
-                    })
-                  }
-                />
+          {competition.type === 'circuit' ? (
+            <CircuitEventsSection competitionId={competition.id} isOrganizer={isOrganizer} />
+          ) : (
+            <View>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>Categorías</Text>
+                {isOrganizer && (
+                  <Button
+                    title="Crear categoría"
+                    variant="ghost"
+                    onPress={() =>
+                      router.push({
+                        pathname: '/crear-categoria',
+                        params: { competitionId: String(competition.id) },
+                      })
+                    }
+                  />
+                )}
+              </View>
+              {categories.length === 0 ? (
+                <GlassPanel style={styles.card}>
+                  <Text style={styles.body}>Todavía no hay categorías creadas.</Text>
+                </GlassPanel>
+              ) : (
+                categories.map((category) => <CategoryRow key={category.id} category={category} />)
               )}
             </View>
-            {categories.length === 0 ? (
-              <GlassPanel style={styles.card}>
-                <Text style={styles.body}>Todavía no hay categorías creadas.</Text>
-              </GlassPanel>
-            ) : (
-              categories.map((category) => <CategoryRow key={category.id} category={category} />)
-            )}
-          </View>
+          )}
         </>
       )}
     </Screen>

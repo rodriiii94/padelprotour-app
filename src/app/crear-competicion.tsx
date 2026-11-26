@@ -5,17 +5,20 @@ import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { createCompetition } from '@/api/competitions';
 import { ApiError, type CompetitionType } from '@/api/types';
+import { PointsTableEditor, fromDraft, toDraft } from '@/components/circuit/points-table-editor';
 import { Button } from '@/components/ui/button';
 import { GlassPanel } from '@/components/ui/glass-panel';
 import { Screen } from '@/components/ui/screen';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { TextField } from '@/components/ui/text-field';
 import { useColors } from '@/hooks/use-theme';
+import { DEFAULT_CIRCUIT_POINTS } from '@/lib/circuit';
 import { Spacing, Typography, type ColorPalette } from '@/theme/tokens';
 
 const TYPE_OPTIONS: { value: CompetitionType; label: string }[] = [
   { value: 'tournament', label: 'Torneo' },
   { value: 'league', label: 'Liga' },
+  { value: 'circuit', label: 'Circuito' },
 ];
 
 export default function CrearCompeticionScreen() {
@@ -27,6 +30,7 @@ export default function CrearCompeticionScreen() {
   const [endDate, setEndDate] = useState('');
   const [isPrivate, setIsPrivate] = useState(false);
   const [isDoubleRound, setIsDoubleRound] = useState(false);
+  const [pointsDraft, setPointsDraft] = useState(() => toDraft(DEFAULT_CIRCUIT_POINTS));
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const colors = useColors();
@@ -40,6 +44,8 @@ export default function CrearCompeticionScreen() {
     }
   }
 
+  const circuitPoints = fromDraft(pointsDraft);
+
   async function handleSubmit() {
     setError(null);
     setIsSubmitting(true);
@@ -52,6 +58,7 @@ export default function CrearCompeticionScreen() {
         end_date: endDate || null,
         is_private: isPrivate,
         double_round: type === 'league' ? isDoubleRound : undefined,
+        circuit_points: type === 'circuit' ? (circuitPoints ?? undefined) : undefined,
       });
       close();
     } catch (e) {
@@ -110,6 +117,17 @@ export default function CrearCompeticionScreen() {
         </GlassPanel>
       )}
 
+      {type === 'circuit' && (
+        <GlassPanel style={styles.pointsCard}>
+          <Text style={styles.cardTitle}>Puntos por torneo</Text>
+          <Text style={styles.hint}>
+            Varios torneos de cuadro; en cada uno, cada jugador suma los puntos de la ronda a la que llega. Los
+            torneos Major y la Master Final valen el doble. Podrás cambiarlo más adelante.
+          </Text>
+          <PointsTableEditor draft={pointsDraft} onChange={setPointsDraft} />
+        </GlassPanel>
+      )}
+
       <GlassPanel style={styles.privacyRow}>
         <View style={{ flex: 1 }}>
           <Text style={styles.cardTitle}>Privada</Text>
@@ -132,7 +150,7 @@ export default function CrearCompeticionScreen() {
       <Button
         title={isSubmitting ? 'Creando…' : 'Crear competición'}
         onPress={handleSubmit}
-        disabled={isSubmitting || !name}
+        disabled={isSubmitting || !name || (type === 'circuit' && !circuitPoints)}
       />
     </Screen>
   );
@@ -148,6 +166,10 @@ const makeStyles = (colors: ColorPalette) =>
     title: {
       ...Typography.headlineMd,
       color: colors.primary,
+    },
+    pointsCard: {
+      gap: Spacing.xs,
+      padding: Spacing.sm,
     },
     privacyRow: {
       flexDirection: 'row',

@@ -180,8 +180,8 @@ export default function TournamentScreen() {
           {overview.bracket && (
             <Text style={styles.note}>
               Eliminatorias a partido único: el ganador pasa de ronda en cuanto se confirma su resultado y el del
-              otro cruce. El número junto a cada pareja es su cabeza de serie; «Exenta» significa que pasa la ronda
-              sin jugar.
+              otro cruce. El número junto a cada pareja es {competition?.type === 'circuit' ? 'su orden en el sorteo' : 'su cabeza de serie'};
+              «Exenta» significa que pasa la ronda sin jugar.
             </Text>
           )}
         </View>

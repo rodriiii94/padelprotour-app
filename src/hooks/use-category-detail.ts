@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import {
+  acceptRegistration,
+  createCircuitRegistration,
   createPair,
   createPlayoff as createPlayoffRequest,
   createTournament as createTournamentRequest,
   createRegistration,
+  deleteRegistration,
   generateRoundRobin,
   getCategory,
   listMatches,
@@ -12,6 +15,7 @@ import {
   listPhases,
   listRankings,
   listRegistrations,
+  updateCategory,
   updateRegistrationStatus,
 } from '@/api/categories';
 import { getCompetition } from '@/api/competitions';
@@ -152,7 +156,36 @@ export function useCategoryDetail(categoryId: number, invite?: string) {
     [runMutation, categoryId]
   );
 
+  const enterCircuit = useCallback(
+    (partnerId: number, playerId?: number) =>
+      runMutation(
+        () => createCircuitRegistration(categoryId, { partner_id: partnerId, ...(playerId ? { player_id: playerId } : {}) }, invite),
+        'No se pudo completar la inscripción.'
+      ),
+    [runMutation, categoryId, invite]
+  );
+
+  const acceptEntry = useCallback(
+    (registrationId: number) => runMutation(() => acceptRegistration(registrationId), 'No se pudo aceptar la invitación.'),
+    [runMutation]
+  );
+
+  const withdrawEntry = useCallback(
+    (registrationId: number) => runMutation(() => deleteRegistration(registrationId), 'No se pudo borrar la inscripción.'),
+    [runMutation]
+  );
+
+  const setFinalQualifiers = useCallback(
+    (places: number) =>
+      runMutation(() => updateCategory(categoryId, { final_qualifiers: places }), 'No se pudieron cambiar las plazas.'),
+    [runMutation, categoryId]
+  );
+
   return {
+    setFinalQualifiers,
+    enterCircuit,
+    acceptEntry,
+    withdrawEntry,
     createTournament,
     createPlayoff,
     category,

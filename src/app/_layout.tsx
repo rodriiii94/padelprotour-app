@@ -73,11 +73,13 @@ function AuthGate() {
     <>
       {user && <PendingInviteRedirect />}
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="privacidad" />
-      <Stack.Protected guard={!user}>
+        {/* Sin sesión, "/" (protegida) cae en la primera pantalla permitida: tiene que ser el
+            login, no la política de privacidad (de la que no se podría salir). */}
+        <Stack.Protected guard={!user}>
           <Stack.Screen name="(auth)" />
           <Stack.Screen name="verify-email" />
         </Stack.Protected>
+        <Stack.Screen name="privacidad" />
         <Stack.Protected guard={!!user}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="crear-competicion" options={{ presentation: 'modal' }} />
@@ -91,6 +93,7 @@ function AuthGate() {
           <Stack.Screen name="clasificacion/[id]" />
           <Stack.Screen name="playoff/[id]" />
           <Stack.Screen name="torneo/[id]" />
+          <Stack.Screen name="circuito/[id]" />
           <Stack.Screen name="invite/[token]" />
           <Stack.Screen name="partido/[id]" />
         </Stack.Protected>

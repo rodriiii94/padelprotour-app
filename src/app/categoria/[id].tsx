@@ -14,6 +14,7 @@ import type {
   UserSummary,
 } from '@/api/types';
 import { MatchStatusBadge, ScoreRows } from '@/components/match/match-scoreboard';
+import { CircuitEventPanel } from '@/components/circuit/circuit-event-panel';
 import { TournamentDrawCard } from '@/components/competition/tournament-draw-card';
 import { ActionChip } from '@/components/ui/action-chip';
 import { Button } from '@/components/ui/button';
@@ -96,6 +97,10 @@ export default function CategoryDetailScreen() {
     generateCalendar,
     createPlayoff,
     createTournament,
+    enterCircuit,
+    acceptEntry,
+    withdrawEntry,
+    setFinalQualifiers,
   } = useCategoryDetail(categoryId, invite);
 
   useFocusEffect(
@@ -116,7 +121,9 @@ export default function CategoryDetailScreen() {
   );
   const confirmedCount = registrations.filter((r) => r.status === 'confirmed').length;
   const inviteQuery = invite ? `?invite=${encodeURIComponent(invite)}` : '';
-  const isTournament = competition?.type === 'tournament';
+  // Los torneos de un circuito se juegan con cuadro, como un torneo, pero con su propia inscripción.
+  const isCircuitEvent = !!category?.circuit_tier;
+  const isTournament = competition?.type === 'tournament' || isCircuitEvent;
   // El playoff tiene su propia pantalla: el calendario muestra solo la liga.
   const leaguePhases = phases.filter((phase) => phase.type !== 'elimination_round');
   const hasPlayoff = leaguePhases.length < phases.length;
@@ -174,6 +181,13 @@ export default function CategoryDetailScreen() {
                 onPress={() => router.push(`/clasificacion/${categoryId}${inviteQuery}`)}
               />
             )}
+            {isCircuitEvent && competition && (
+              <ActionChip
+                icon="leaderboard"
+                label="Clasificación general"
+                onPress={() => router.push(`/circuito/${competition.id}${inviteQuery}`)}
+              />
+            )}
             {!isTournament && hasPlayoff && (
               <ActionChip
                 icon="emoji-events"
@@ -184,7 +198,23 @@ export default function CategoryDetailScreen() {
             )}
           </View>
 
-          {(category.match_format || category.slots) && (
+          {isCircuitEvent && (
+            <CircuitEventPanel
+              category={category}
+              registrations={registrations}
+              userId={user?.id}
+              isOrganizer={isOrganizer}
+              hasDraw={phases.length > 0}
+              isMutating={isMutating}
+              onEnter={enterCircuit}
+              onAccept={acceptEntry}
+              onWithdraw={withdrawEntry}
+              onDraw={() => createTournament({ format: 'elimination', seeding: 'draw' })}
+              onSetFinalQualifiers={setFinalQualifiers}
+            />
+          )}
+
+          {!isCircuitEvent && (category.match_format || category.slots) && (
             <View style={styles.pills}>
               {category.match_format && (
                 <InfoPill icon="sports-tennis" label={category.match_format} />
@@ -193,7 +223,7 @@ export default function CategoryDetailScreen() {
             </View>
           )}
 
-          {myRegistration ? (
+          {isCircuitEvent ? null : myRegistration ? (
             <GlassPanel style={styles.card}>
               <View style={styles.rowBetween}>
                 <SectionLabel icon="how-to-reg" label="Tu inscripción" />
@@ -228,7 +258,7 @@ export default function CategoryDetailScreen() {
             />
           )}
 
-          {isOrganizer && (
+          {isOrganizer && !isCircuitEvent && (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Inscripciones</Text>
               {registrations.length === 0 ? (

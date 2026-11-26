@@ -27,6 +27,10 @@ export function createCategory(competitionId: number, input: CategoryInput): Pro
   });
 }
 
+export function updateCategory(id: number, input: Partial<CategoryInput>): Promise<Category> {
+  return apiFetch<Category>(`/categories/${id}`, { method: 'PUT', body: input });
+}
+
 export function getCategory(id: number, invite?: string): Promise<Category> {
   return apiFetch<Category>(withInvite(`/categories/${id}`, invite));
 }
@@ -176,4 +180,34 @@ export function createTournament(categoryId: number, input: TournamentDrawInput)
 /** Deshace el sorteo, solo mientras ningún partido tenga resultado. */
 export function deleteTournament(categoryId: number): Promise<void> {
   return apiFetch<void>(`/categories/${categoryId}/tournament`, { method: 'DELETE' });
+}
+
+/**
+ * Inscripción en un torneo de circuito con un compañero, que tiene que aceptarla. El
+ * organizador puede indicar también `player_id` para inscribir a otros (queda confirmada).
+ */
+export function createCircuitRegistration(
+  categoryId: number,
+  input: { partner_id: number; player_id?: number },
+  invite?: string
+): Promise<Registration> {
+  return apiFetch<Registration>(withInvite(`/categories/${categoryId}/circuit-registrations`, invite), {
+    method: 'POST',
+    body: input,
+  });
+}
+
+/** El compañero invitado acepta la inscripción en el torneo. */
+export function acceptRegistration(registrationId: number): Promise<Registration> {
+  return apiFetch<Registration>(`/registrations/${registrationId}/accept`, { method: 'POST' });
+}
+
+/** Borra la inscripción (borrarse, rechazar una invitación o, el organizador, quitar a una pareja). */
+export function deleteRegistration(registrationId: number): Promise<void> {
+  return apiFetch<void>(`/registrations/${registrationId}`, { method: 'DELETE' });
+}
+
+/** El organizador da por retirada a una pareja de un partido del cuadro: pasa el rival. */
+export function retireFromMatch(matchId: number, side: 1 | 2): Promise<Match> {
+  return apiFetch<Match>(`/matches/${matchId}/retirement`, { method: 'POST', body: { side } });
 }

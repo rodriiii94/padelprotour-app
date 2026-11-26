@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { GlassPanel } from '@/components/ui/glass-panel';
 import type { Competition } from '@/api/types';
+import { useCompetitionTypeMeta } from '@/hooks/use-competition-type-meta';
 import { useColors } from '@/hooks/use-theme';
 import { formatDateRange } from '@/lib/dates';
 import { Radii, Spacing, Typography, type ColorPalette } from '@/theme/tokens';
@@ -15,13 +16,7 @@ export function CompetitionCard({ competition }: { competition: Competition }) {
   const router = useRouter();
   const colors = useColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const typeMeta = useMemo(
-    () => ({
-      tournament: { icon: 'emoji-events', label: 'Torneo', color: colors.secondaryContainer },
-      league: { icon: 'sports-tennis', label: 'Liga', color: colors.primaryContainer },
-    } as const),
-    [colors]
-  );
+  const typeMeta = useCompetitionTypeMeta();
   const meta = typeMeta[competition.type];
   const registrationOpen =
     competition.registration_closes_at !== null &&

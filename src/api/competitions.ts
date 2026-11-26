@@ -1,5 +1,5 @@
 import { apiFetch, withInvite } from './client';
-import type { Category, Competition, CompetitionInput, Paginated } from './types';
+import type { Category, CircuitOverview, Competition, CompetitionInput, Paginated } from './types';
 
 export function listCompetitions(page = 1): Promise<Paginated<Competition>> {
   return apiFetch<Paginated<Competition>>(`/competitions?page=${page}&upcoming=1`);
@@ -61,4 +61,9 @@ export function getInvite(token: string): Promise<Competition> {
 /** Categories for the competition behind an invite token — token is the authorization, no membership needed. */
 export function listInviteCategories(token: string): Promise<Category[]> {
   return apiFetch<Category[]>(`/invites/${encodeURIComponent(token)}/categories`);
+}
+
+/** Torneos, tabla de puntos y clasificación general de un circuito. */
+export function getCircuit(id: number, invite?: string): Promise<CircuitOverview> {
+  return apiFetch<CircuitOverview>(withInvite(`/competitions/${id}/circuit`, invite));
 }

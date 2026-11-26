@@ -71,7 +71,9 @@ function slotSummary(slot: PlayoffSlot, roundName: string): string {
       ? slot.score?.split(' ').map((set) => set.split('-').reverse().join('-')).join(' ')
       : slot.score;
   const result =
-    slot.winner_side && winnerScore
+    slot.retired_side
+      ? `se retiró ${slot.sides[slot.retired_side - 1].name}`
+      : slot.winner_side && winnerScore
       ? `ganó ${slot.sides[slot.winner_side - 1].name}, ${winnerScore}`
       : slot.status === 'pending_validation'
         ? 'resultado pendiente de validar'
@@ -113,7 +115,9 @@ function SlotCard({
             styles={styles}
           />
         ))}
-        {slot.status === 'pending_validation' ? (
+        {slot.retired_side ? (
+          <Text style={styles.slotFooter}>Retirada</Text>
+        ) : slot.status === 'pending_validation' ? (
           <Text style={styles.slotFooter}>Resultado por validar</Text>
         ) : isPlayable && !slot.winner_side ? (
           <Text style={styles.slotFooter}>

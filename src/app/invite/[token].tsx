@@ -9,8 +9,11 @@ import { GlassPanel } from '@/components/ui/glass-panel';
 import { Screen } from '@/components/ui/screen';
 import { formatDateRange } from '@/lib/dates';
 import { useGoBack } from '@/hooks/use-go-back';
+import { useCompetitionTypeMeta } from '@/hooks/use-competition-type-meta';
 import { useColors } from '@/hooks/use-theme';
 import { Spacing, Typography, type ColorPalette } from '@/theme/tokens';
+
+const INVITE_TARGET = { league: 'esta liga', tournament: 'este torneo', circuit: 'este circuito' } as const;
 
 export default function InviteScreen() {
   const { token } = useLocalSearchParams<{ token: string }>();
@@ -22,13 +25,7 @@ export default function InviteScreen() {
   const [error, setError] = useState<string | null>(null);
   const colors = useColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const typeMeta = useMemo(
-    () => ({
-      tournament: { icon: 'emoji-events', label: 'Torneo', color: colors.secondaryContainer },
-      league: { icon: 'sports-tennis', label: 'Liga', color: colors.primaryContainer },
-    } as const),
-    [colors]
-  );
+  const typeMeta = useCompetitionTypeMeta();
 
   useEffect(() => {
     (async () => {
@@ -76,7 +73,7 @@ export default function InviteScreen() {
               />
             </View>
             <Text style={[styles.typeLabel, { color: typeMeta[competition.type].color }]}>
-              Te han invitado a {competition.type === 'league' ? 'esta liga' : 'este torneo'}
+              Te han invitado a {INVITE_TARGET[competition.type]}
             </Text>
           </View>
 

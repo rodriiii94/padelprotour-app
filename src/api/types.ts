@@ -100,7 +100,7 @@ export interface RegisterResult {
   user: User;
 }
 
-export type CompetitionType = 'tournament' | 'league';
+export type CompetitionType = 'tournament' | 'league' | 'circuit';
 
 export interface Competition {
   id: number;
@@ -114,6 +114,8 @@ export interface Competition {
   is_private: boolean;
   /** Solo ligas ("ida y vuelta"): siempre false en un torneo, aunque se envíe true. */
   double_round: boolean;
+  /** Solo circuitos: la tabla de puntos que ha cambiado el organizador (null: la predefinida). */
+  circuit_points?: CircuitPointsTable | null;
   /**
    * Only present when the caller is the organizer (key absent entirely
    * for anyone else); can still be `null` for competitions created
@@ -136,6 +138,8 @@ export interface CompetitionInput {
   is_private?: boolean;
   /** Solo ligas: cada pareja se enfrenta dos veces (ida y vuelta). Se ignora en un torneo. */
   double_round?: boolean;
+  /** Solo circuitos: todas las rondas. */
+  circuit_points?: CircuitPointsTable;
 }
 
 export type RegistrationMode = 'fixed_pair' | 'individual_rotating' | null;
@@ -149,6 +153,12 @@ export interface Category {
   registration_mode: RegistrationMode;
   /** Formato del cuadro de un torneo, desde el sorteo; null en ligas y antes del sorteo. */
   tournament_format?: TournamentFormat | null;
+  /** Solo en circuitos: tipo de torneo. */
+  circuit_tier?: CircuitTier | null;
+  /** Solo en circuitos: fin del plazo de inscripción del torneo. */
+  registration_closes_at?: string | null;
+  /** Solo en la Master Final: puestos de la clasificación que pueden inscribirse. */
+  final_qualifiers?: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -158,6 +168,9 @@ export interface CategoryInput {
   match_format?: string | null;
   slots?: number | null;
   registration_mode?: RegistrationMode;
+  circuit_tier?: CircuitTier;
+  registration_closes_at?: string;
+  final_qualifiers?: number | null;
 }
 
 export type RegistrationStatus = 'pending' | 'confirmed' | 'waitlisted' | 'rejected';
@@ -185,6 +198,8 @@ export interface Registration {
   pair_id: number | null;
   player_id: number | null;
   status: RegistrationStatus;
+  /** Quién hizo la inscripción; en un circuito, su compañero es quien la acepta. */
+  registered_by?: number | null;
   /** Present (with player1/player2 embedded) only when pair_id is set, GET only. */
   pair?: Pair;
   /** Present only when player_id is set, GET only. */
@@ -239,6 +254,8 @@ export interface Match {
   playtomic_url?: string | null;
   status: MatchStatus;
   winner_side: 1 | 2 | null;
+  /** Lado que se retiró: el rival gana sin sets. */
+  retired_side?: 1 | 2 | null;
   /** Hueco del partido en su ronda de playoff (0, 1…); null fuera del playoff. */
   bracket_position?: number | null;
   /** Quién propuso el resultado mientras el partido está en `pending_validation`. */
@@ -341,6 +358,8 @@ export interface PlayoffSlot {
   scheduled_at: string | null;
   /** Juegos del lado 1 primero: "6-3 7-5". */
   score: string | null;
+  /** Lado que se retiró (el otro pasó sin sets). */
+  retired_side?: 1 | 2 | null;
   sides: [PlayoffSide, PlayoffSide];
 }
 
@@ -393,4 +412,46 @@ export interface TournamentDrawInput {
   seeding: 'draw' | 'manual';
   /** Con orden manual: todas las parejas confirmadas, la mejor primero. */
   pair_ids?: number[];
+}
+
+export type CircuitTier = 'regular' | 'major' | 'final';
+
+export type CircuitRound = 'champion' | 'final' | 'semifinal' | 'quarterfinal' | 'round_of_16' | 'participation';
+
+/** Puntos por ronda alcanzada en un torneo normal (Major y Master Final valen el doble). */
+export type CircuitPointsTable = Record<CircuitRound, number>;
+
+export type CircuitEventStatus = 'registration_open' | 'registration_closed' | 'in_play' | 'finished';
+
+export interface CircuitEvent {
+  id: number;
+  name: string;
+  circuit_tier: CircuitTier;
+  registration_closes_at: string | null;
+  final_qualifiers: number | null;
+  status: CircuitEventStatus;
+  confirmed_pairs: number;
+  /** Nombre de la pareja campeona, cuando se ha jugado la final. */
+  champion: string | null;
+}
+
+export interface CircuitStanding {
+  position: number;
+  player: PublicUserSummary;
+  points: number;
+  /** Torneos jugados. */
+  played: number;
+  /** Torneos ganados. */
+  won: number;
+  /** Mejor resultado en un torneo (puntos). */
+  best: number;
+  results: { category_id: number; points: number; result: CircuitRound }[];
+}
+
+/** `GET /competitions/{id}/circuit` */
+export interface CircuitOverview {
+  points_table: CircuitPointsTable;
+  final_qualifiers: number;
+  events: CircuitEvent[];
+  standings: CircuitStanding[];
 }

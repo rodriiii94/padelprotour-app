@@ -69,7 +69,7 @@ function sideOf(match: Match, userId: number | undefined): 1 | 2 | null {
   return null;
 }
 
-const AUTO_CONFIRM_HOURS = 48;
+const AUTO_CONFIRM_HOURS = 12;
 
 const autoConfirmFormatter = new Intl.DateTimeFormat('es-ES', {
   weekday: 'long',
@@ -389,7 +389,7 @@ export default function MatchDetailScreen() {
               <GlassPanel style={styles.card}>
                 <SectionLabel icon="edit" label="Proponer resultado" />
                 <Text style={styles.meta}>
-                  Juegos de cada lado por set. Un rival tendrá que confirmarlo; si no responde en 48
+                  Juegos de cada lado por set. Un rival tendrá que confirmarlo; si no responde en 12
                   horas, se confirma solo.
                 </Text>
                 {drafts.map((draft, index) => {

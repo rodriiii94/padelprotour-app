@@ -7,6 +7,7 @@ import { ApiError } from '@/api/types';
 import { AuthShell, LabeledField, OrDivider, PasswordField } from '@/components/auth/auth-shell';
 import { ActionChip } from '@/components/ui/action-chip';
 import { Button } from '@/components/ui/button';
+import { AppleSignInButton } from '@/components/ui/apple-sign-in-button';
 import { GoogleSignInButton } from '@/components/ui/google-sign-in-button';
 import { TextField } from '@/components/ui/text-field';
 import { useAuth } from '@/hooks/use-auth';
@@ -14,7 +15,7 @@ import { useColors } from '@/hooks/use-theme';
 import { Spacing, Typography, type ColorPalette } from '@/theme/tokens';
 
 export default function LoginScreen() {
-  const { login, loginWithGoogle } = useAuth();
+  const { login, loginWithGoogle, loginWithApple } = useAuth();
   const colors = useColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   // Cuenta demo del seeder, solo en desarrollo: en producción el formulario va vacío.
@@ -105,6 +106,7 @@ export default function LoginScreen() {
       )}
 
       <OrDivider />
+      <AppleSignInButton onSignIn={loginWithApple} onError={setError} />
       <GoogleSignInButton onIdToken={loginWithGoogle} onError={setError} />
     </AuthShell>
   );

@@ -23,6 +23,7 @@ type AuthContextValue = {
   }) => Promise<RegisterResult>;
   verifyEmail: (input: { token: string }) => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<void>;
+  loginWithApple: (idToken: string, name?: string) => Promise<void>;
   updateProfile: (input: ProfileInput) => Promise<void>;
   uploadAvatar: (uri: string) => Promise<void>;
   removeAvatar: () => Promise<void>;
@@ -82,6 +83,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(user);
   }, []);
 
+  const loginWithApple = useCallback(async (idToken: string, name?: string) => {
+    const { token, user } = await authApi.loginWithApple({ id_token: idToken, name });
+    await persistToken(token);
+    setUser(user);
+  }, []);
+
   const updateProfile = useCallback(async (input: ProfileInput) => {
     setUser(await authApi.updateProfile(input));
   }, []);
@@ -110,8 +117,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, isLoading, login, register, verifyEmail, loginWithGoogle, updateProfile, uploadAvatar, removeAvatar, deleteAccount, logout }),
-    [user, isLoading, login, register, verifyEmail, loginWithGoogle, updateProfile, uploadAvatar, removeAvatar, deleteAccount, logout]
+    () => ({ user, isLoading, login, register, verifyEmail, loginWithGoogle, loginWithApple, updateProfile, uploadAvatar, removeAvatar, deleteAccount, logout }),
+    [user, isLoading, login, register, verifyEmail, loginWithGoogle, loginWithApple, updateProfile, uploadAvatar, removeAvatar, deleteAccount, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

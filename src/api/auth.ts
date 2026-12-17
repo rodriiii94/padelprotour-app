@@ -64,6 +64,15 @@ export function loginWithGoogle(input: { id_token: string }): Promise<AuthToken>
   });
 }
 
+/** Apple solo envía el nombre la primera vez, fuera del `id_token`. */
+export function loginWithApple(input: { id_token: string; name?: string }): Promise<AuthToken> {
+  return apiFetch<AuthToken>('/auth/apple', {
+    method: 'POST',
+    auth: false,
+    body: { ...input, device_name: deviceName() },
+  });
+}
+
 export function logout(): Promise<void> {
   return apiFetch<void>('/logout', { method: 'POST' });
 }

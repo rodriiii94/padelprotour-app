@@ -6,6 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ApiError } from '@/api/types';
 import { AuthShell, LabeledField, OrDivider, PasswordField } from '@/components/auth/auth-shell';
 import { Button } from '@/components/ui/button';
+import { AppleSignInButton } from '@/components/ui/apple-sign-in-button';
 import { GoogleSignInButton } from '@/components/ui/google-sign-in-button';
 import { TextField } from '@/components/ui/text-field';
 import { useAuth } from '@/hooks/use-auth';
@@ -13,7 +14,7 @@ import { useColors } from '@/hooks/use-theme';
 import { Spacing, Typography, type ColorPalette } from '@/theme/tokens';
 
 export default function RegisterScreen() {
-  const { register, loginWithGoogle } = useAuth();
+  const { register, loginWithGoogle, loginWithApple } = useAuth();
   const colors = useColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const [name, setName] = useState('');
@@ -99,6 +100,7 @@ export default function RegisterScreen() {
       />
 
       <OrDivider />
+      <AppleSignInButton onSignIn={loginWithApple} onError={setError} />
       <GoogleSignInButton onIdToken={loginWithGoogle} onError={setError} />
     </AuthShell>
   );

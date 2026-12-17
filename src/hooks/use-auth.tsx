@@ -20,6 +20,7 @@ type AuthContextValue = {
     name: string;
     email: string;
     password: string;
+    accept_terms: boolean;
   }) => Promise<RegisterResult>;
   verifyEmail: (input: { token: string }) => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<void>;
@@ -28,6 +29,7 @@ type AuthContextValue = {
   uploadAvatar: (uri: string) => Promise<void>;
   removeAvatar: () => Promise<void>;
   deleteAccount: (input: { password?: string; email?: string }) => Promise<void>;
+  acceptTerms: () => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -67,7 +69,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // La cuenta se crea sin verificar y sin token — no se inicia sesión aquí,
   // el usuario debe confirmar el email antes de poder entrar.
   const register = useCallback(
-    (input: { name: string; email: string; password: string }) => authApi.register(input),
+    (input: { name: string; email: string; password: string; accept_terms: boolean }) =>
+      authApi.register(input),
     []
   );
 
@@ -107,6 +110,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  const acceptTerms = useCallback(async () => {
+    setUser(await authApi.acceptTerms());
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
@@ -117,8 +124,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, isLoading, login, register, verifyEmail, loginWithGoogle, loginWithApple, updateProfile, uploadAvatar, removeAvatar, deleteAccount, logout }),
-    [user, isLoading, login, register, verifyEmail, loginWithGoogle, loginWithApple, updateProfile, uploadAvatar, removeAvatar, deleteAccount, logout]
+    () => ({ user, isLoading, login, register, verifyEmail, loginWithGoogle, loginWithApple, updateProfile, uploadAvatar, removeAvatar, deleteAccount, acceptTerms, logout }),
+    [user, isLoading, login, register, verifyEmail, loginWithGoogle, loginWithApple, updateProfile, uploadAvatar, removeAvatar, deleteAccount, acceptTerms, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,12 +1,12 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { GlassPanel } from '@/components/ui/glass-panel';
+import { LegalParagraph as P, LegalSection as Section } from '@/components/legal/legal-section';
 import { Screen } from '@/components/ui/screen';
 import { useColors } from '@/hooks/use-theme';
-import { Spacing, Typography, type ColorPalette } from '@/theme/tokens';
+import { Typography, type ColorPalette } from '@/theme/tokens';
 
 const CONTACT_EMAIL = process.env.EXPO_PUBLIC_CONTACT_EMAIL;
 
@@ -27,7 +27,7 @@ export default function PrivacidadScreen() {
       </View>
 
       <Text style={styles.title}>Política de privacidad</Text>
-      <Text style={styles.meta}>Última actualización: 25 de septiembre de 2026</Text>
+      <Text style={styles.meta}>Última actualización: 17 de diciembre de 2026</Text>
 
       <Section title="Qué datos guardamos">
         <P>
@@ -40,7 +40,11 @@ export default function PrivacidadScreen() {
         </P>
         <P>
           Lo que generas al jugar: tus parejas, inscripciones, partidos, resultados y mensajes en
-          el chat de una competición.
+          el chat de una competición o de un partido.
+        </P>
+        <P>
+          Para moderar: cuándo aceptaste las normas de uso, los jugadores que has bloqueado y las
+          denuncias que haces (con una copia del mensaje denunciado), que solo ve el moderador.
         </P>
       </Section>
 
@@ -103,24 +107,6 @@ export default function PrivacidadScreen() {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  const colors = useColors();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
-
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      <GlassPanel style={styles.card}>{children}</GlassPanel>
-    </View>
-  );
-}
-
-function P({ children }: { children: ReactNode }) {
-  const colors = useColors();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
-  return <Text style={styles.body}>{children}</Text>;
-}
-
 const makeStyles = (colors: ColorPalette) =>
   StyleSheet.create({
     header: {
@@ -133,20 +119,5 @@ const makeStyles = (colors: ColorPalette) =>
     meta: {
       ...Typography.bodySm,
       color: colors.onSurfaceVariant,
-    },
-    section: {
-      gap: Spacing.xs,
-    },
-    sectionTitle: {
-      ...Typography.headlineSm,
-      color: colors.primary,
-    },
-    card: {
-      padding: Spacing.sm,
-      gap: Spacing.xs,
-    },
-    body: {
-      ...Typography.bodyMd,
-      color: colors.onSurface,
     },
   });

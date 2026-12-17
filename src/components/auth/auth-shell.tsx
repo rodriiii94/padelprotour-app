@@ -48,9 +48,14 @@ export function AuthShell({
 
         <View style={styles.footer}>
           {footer}
-          <Link href="/privacidad" style={styles.legal}>
-            Política de privacidad
-          </Link>
+          <View style={styles.legalLinks}>
+            <Link href="/normas" style={styles.legal}>
+              Normas de uso
+            </Link>
+            <Link href="/privacidad" style={styles.legal}>
+              Política de privacidad
+            </Link>
+          </View>
         </View>
       </View>
     </Screen>
@@ -195,6 +200,10 @@ const makeStyles = (colors: ColorPalette) =>
     footer: {
       alignItems: 'center',
       gap: Spacing.xs,
+    },
+    legalLinks: {
+      flexDirection: 'row',
+      gap: Spacing.sm,
     },
     legal: {
       ...Typography.bodySm,

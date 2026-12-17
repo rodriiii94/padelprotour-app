@@ -36,6 +36,8 @@ export interface User extends ProfileFields {
   email: string;
   /** When the name can be changed again; null/absent = can change it now. */
   name_change_available_at?: string | null;
+  /** null: todavía no ha aceptado las normas de uso (la app se lo pide antes de seguir). */
+  terms_accepted_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -87,6 +89,8 @@ export interface PlayerProfile extends ProfileFields {
   followers_count: number;
   following_count: number;
   is_following: boolean;
+  /** Lo has bloqueado: no ves sus mensajes. */
+  is_blocked: boolean;
 }
 
 export interface AuthToken {
@@ -122,6 +126,8 @@ export interface Competition {
    * before this field existed.
    */
   invite_token?: string | null;
+  /** Solo en GET /me/competitions: juegas en ella (aunque además la organices). */
+  is_playing?: boolean;
   /** Set by POST /competitions/{id}/cancel. Null means active. */
   cancelled_at: string | null;
   created_at: string;

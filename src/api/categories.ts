@@ -144,6 +144,10 @@ export function deleteMatchMessage(messageId: number): Promise<void> {
   return apiFetch<void>(`/match-messages/${messageId}`, { method: 'DELETE' });
 }
 
+export function reportMatchMessage(messageId: number): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>(`/match-messages/${messageId}/report`, { method: 'POST' });
+}
+
 /** Reserva de pista del partido (día/hora, club, pista, enlace de Playtomic). `null` borra el campo. */
 export function updateMatchBooking(matchId: number, input: MatchBookingInput): Promise<MatchBooking> {
   return apiFetch<MatchBooking>(`/matches/${matchId}/booking`, { method: 'PUT', body: input });

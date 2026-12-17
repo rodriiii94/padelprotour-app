@@ -33,7 +33,10 @@ export default function HomeScreen() {
     const organizing: Competition[] = [];
     const playing: Competition[] = [];
     for (const competition of competitions) {
-      (competition.organizer_id === user?.id ? organizing : playing).push(competition);
+      const isOrganizer = competition.organizer_id === user?.id;
+      // Si la organizas y además juegas, sale en las dos vistas.
+      if (isOrganizer) organizing.push(competition);
+      if (!isOrganizer || competition.is_playing) playing.push(competition);
     }
     return { organizing, playing };
   }, [competitions, user?.id]);

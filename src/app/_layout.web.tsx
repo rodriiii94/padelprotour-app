@@ -10,6 +10,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { TermsAcceptance } from '@/components/auth/terms-acceptance';
 import { HIDE_LANDING_CLASS, LANDING_ID, LandingPage } from '@/components/landing/landing-page';
 import { WebBottomBar, WebSidebar } from '@/components/ui/web-sidebar';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
@@ -60,7 +61,7 @@ const SITE_DESCRIPTION =
   'Organiza ligas y torneos de pádel con tus amigos: inscripciones, calendario, resultados y clasificación en un solo sitio.';
 const HOME_TITLE = 'PadelProTour · Organiza ligas y torneos de pádel con tus amigos';
 /** Lo único que tiene sentido que indexe un buscador; el resto pide sesión. */
-const PUBLIC_PATHS = ['/', '/login', '/register', '/privacidad'];
+const PUBLIC_PATHS = ['/', '/login', '/register', '/privacidad', '/normas'];
 
 const STRUCTURED_DATA = JSON.stringify({
   '@context': 'https://schema.org',
@@ -170,6 +171,7 @@ function AuthGateWeb() {
           <Stack.Screen name="(auth)" />
           <Stack.Screen name="verify-email" />
           <Stack.Screen name="privacidad" />
+          <Stack.Screen name="normas" />
         </Stack.Protected>
         <Stack.Protected guard={false}>
           <Stack.Screen name="(tabs)" />
@@ -190,6 +192,10 @@ function AuthGateWeb() {
         </Stack.Protected>
       </Stack>
     );
+  }
+
+  if (!user.terms_accepted_at) {
+    return <TermsAcceptance />;
   }
 
   // Con sesión, Slot en vez de Stack: las pantallas de un Stack se colocan en

@@ -167,6 +167,9 @@ export function LandingPage() {
 
           <View style={styles.footer}>
             <Text style={styles.footerText}>© {new Date().getFullYear()} PadelProTour</Text>
+            <Text {...linkProps('/normas')} style={styles.footerLink}>
+              Normas de uso
+            </Text>
             <Text {...linkProps('/privacidad')} style={styles.footerLink}>
               Política de privacidad
             </Text>

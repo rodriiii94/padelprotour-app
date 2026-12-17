@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { MaterialIcons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ApiError } from '@/api/types';
 import { AuthShell, LabeledField, OrDivider, PasswordField } from '@/components/auth/auth-shell';
@@ -20,15 +20,20 @@ export default function RegisterScreen() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [acceptsTerms, setAcceptsTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [registeredMessage, setRegisteredMessage] = useState<string | null>(null);
 
   async function handleSubmit() {
     setError(null);
+    if (!acceptsTerms) {
+      setError('Tienes que aceptar las normas de uso.');
+      return;
+    }
     setIsSubmitting(true);
     try {
-      const { message } = await register({ name, email, password });
+      const { message } = await register({ name, email, password, accept_terms: true });
       setRegisteredMessage(message);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'No se pudo crear la cuenta.');
@@ -90,6 +95,25 @@ export default function RegisterScreen() {
         <Text style={styles.hint}>Mínimo 8 caracteres.</Text>
       </LabeledField>
 
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: acceptsTerms }}
+        onPress={() => setAcceptsTerms((value) => !value)}
+        style={styles.termsRow}>
+        <MaterialIcons
+          name={acceptsTerms ? 'check-box' : 'check-box-outline-blank'}
+          size={22}
+          color={acceptsTerms ? colors.primaryContainer : colors.onSurfaceVariant}
+        />
+        <Text style={styles.info}>
+          He leído y acepto las{' '}
+          <Link href="/normas" style={styles.inlineLink}>
+            normas de uso
+          </Link>
+          : nada de insultos, acoso ni contenido ofensivo.
+        </Text>
+      </Pressable>
+
       {error && <Text style={styles.error}>{error}</Text>}
 
       <Button
@@ -121,6 +145,15 @@ const makeStyles = (colors: ColorPalette) =>
       ...Typography.bodySm,
       fontSize: 12,
       color: colors.onSurfaceVariant,
+    },
+    termsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs,
+    },
+    inlineLink: {
+      color: colors.primaryContainer,
+      textDecorationLine: 'underline',
     },
     sentRow: {
       flexDirection: 'row',

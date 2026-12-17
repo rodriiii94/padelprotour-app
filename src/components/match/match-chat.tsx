@@ -2,7 +2,8 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { deleteMatchMessage, listMatchMessages, sendMatchMessage } from '@/api/categories';
+import { deleteMatchMessage, listMatchMessages, reportMatchMessage, sendMatchMessage } from '@/api/categories';
+import { blockUser } from '@/api/users';
 import { ApiError, type MatchMessage } from '@/api/types';
 import { ActionChip } from '@/components/ui/action-chip';
 import { GlassPanel } from '@/components/ui/glass-panel';
@@ -46,6 +47,7 @@ export function MatchChat({
   const [draft, setDraft] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const newestFirstLoaded = useRef(false);
   const colors = useColors();
   const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -141,6 +143,40 @@ export function MatchChat({
     });
   }
 
+  function report(message: MatchMessage) {
+    confirmAction({
+      title: 'Denunciar mensaje',
+      message: 'Lo revisaremos en menos de 24 horas y, si incumple las normas, lo retiraremos.',
+      confirmLabel: 'Denunciar',
+      onConfirm: async () => {
+        try {
+          const { message: thanks } = await reportMatchMessage(message.id);
+          setNotice(thanks);
+        } catch {
+          setError('No se pudo enviar la denuncia.');
+        }
+      },
+    });
+  }
+
+  function block(message: MatchMessage) {
+    const author = message.author;
+    confirmAction({
+      title: `Bloquear a ${author.name}`,
+      message: 'Dejarás de ver sus mensajes. Puedes desbloquearlo cuando quieras desde su perfil.',
+      confirmLabel: 'Bloquear',
+      onConfirm: async () => {
+        try {
+          await blockUser(author.id);
+          setMessages((current) => current.filter((existing) => existing.author.id !== author.id));
+          setNotice(`Has bloqueado a ${author.name}.`);
+        } catch {
+          setError('No se pudo bloquear al jugador.');
+        }
+      },
+    });
+  }
+
   return (
     <GlassPanel style={styles.panel}>
       <SectionLabel icon="chat-bubble-outline" label="Chat del partido" />
@@ -165,6 +201,22 @@ export function MatchChat({
                 <Text style={styles.body}>{message.body}</Text>
                 <View style={styles.meta}>
                   <Text style={styles.time}>{timeFormatter.format(new Date(message.created_at))}</Text>
+                  {!mine && (
+                    <>
+                      <Pressable
+                        onPress={() => report(message)}
+                        hitSlop={8}
+                        accessibilityLabel="Denunciar mensaje">
+                        <MaterialIcons name="outlined-flag" size={14} color={colors.onSurfaceVariant} />
+                      </Pressable>
+                      <Pressable
+                        onPress={() => block(message)}
+                        hitSlop={8}
+                        accessibilityLabel={`Bloquear a ${message.author.name}`}>
+                        <MaterialIcons name="block" size={14} color={colors.onSurfaceVariant} />
+                      </Pressable>
+                    </>
+                  )}
                   {canDelete && (
                     <Pressable
                       onPress={() => remove(message)}
@@ -181,6 +233,7 @@ export function MatchChat({
       </View>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
+      {notice ? <Text style={styles.hint}>{notice}</Text> : null}
 
       <View style={styles.composer}>
         <TextField

@@ -13,6 +13,18 @@ export function unfollowUser(id: number): Promise<void> {
   return apiFetch<void>(`/users/${id}/follow`, { method: 'DELETE' });
 }
 
+export function blockUser(id: number): Promise<void> {
+  return apiFetch<void>(`/users/${id}/block`, { method: 'POST' });
+}
+
+export function unblockUser(id: number): Promise<void> {
+  return apiFetch<void>(`/users/${id}/block`, { method: 'DELETE' });
+}
+
+export function reportUser(id: number): Promise<{ message: string }> {
+  return apiFetch<{ message: string }>(`/users/${id}/report`, { method: 'POST' });
+}
+
 export function listFollowers(id: number, page = 1): Promise<Paginated<PublicUserSummary>> {
   return apiFetch<Paginated<PublicUserSummary>>(`/users/${id}/followers?page=${page}`);
 }

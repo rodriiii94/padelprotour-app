@@ -24,6 +24,7 @@ export function register(input: {
   name: string;
   email: string;
   password: string;
+  accept_terms: boolean;
 }): Promise<RegisterResult> {
   return apiFetch<RegisterResult>('/register', {
     method: 'POST',
@@ -71,6 +72,10 @@ export function loginWithApple(input: { id_token: string; name?: string }): Prom
     auth: false,
     body: { ...input, device_name: deviceName() },
   });
+}
+
+export function acceptTerms(): Promise<User> {
+  return apiFetch<User>('/me/accept-terms', { method: 'POST' });
 }
 
 export function logout(): Promise<void> {

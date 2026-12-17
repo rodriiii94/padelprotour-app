@@ -10,6 +10,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { StatusBar, StyleSheet, View } from 'react-native';
 
+import { TermsAcceptance } from '@/components/auth/terms-acceptance';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { ThemeProvider, useColors, useTheme } from '@/hooks/use-theme';
 import { usePendingInviteRedirect } from '@/lib/invite';
@@ -69,6 +70,10 @@ function AuthGate() {
     return null;
   }
 
+  if (user && !user.terms_accepted_at) {
+    return <TermsAcceptance />;
+  }
+
   return (
     <>
       {user && <PendingInviteRedirect />}
@@ -80,6 +85,7 @@ function AuthGate() {
           <Stack.Screen name="verify-email" />
         </Stack.Protected>
         <Stack.Screen name="privacidad" />
+        <Stack.Screen name="normas" />
         <Stack.Protected guard={!!user}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="crear-competicion" options={{ presentation: 'modal' }} />

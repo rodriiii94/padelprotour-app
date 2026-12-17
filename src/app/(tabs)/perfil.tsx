@@ -40,6 +40,7 @@ export default function PerfilScreen() {
 
       <Button title="Editar perfil" onPress={() => router.push('/editar-perfil')} />
       <Button title="Cerrar sesión" variant="secondary" onPress={logout} />
+      <Button title="Normas de uso" variant="ghost" onPress={() => router.push('/normas')} />
       <Button title="Política de privacidad" variant="ghost" onPress={() => router.push('/privacidad')} />
       <Button title="Eliminar cuenta" variant="ghost" onPress={() => router.push('/eliminar-cuenta')} />
     </Screen>
